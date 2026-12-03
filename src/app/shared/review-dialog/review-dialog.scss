@@ -1,0 +1,15 @@
+.review-dialog__item {
+  margin: 0 0 8px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.review-dialog__hint {
+  margin: 4px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.review-dialog__comment {
+  width: 100%;
+  margin-top: 16px;
+}

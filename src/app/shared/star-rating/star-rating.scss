@@ -1,0 +1,27 @@
+.star-rating {
+  display: inline-flex;
+  gap: 2px;
+  line-height: 1;
+}
+
+.star-rating__star {
+  color: var(--mat-sys-outline);
+}
+
+.star-rating__star--filled {
+  color: var(--mat-sys-primary);
+}
+
+// Input mode: bare buttons, big enough to tap.
+.star-rating--input .star-rating__star {
+  font-size: 32px;
+  padding: 4px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+  }
+}

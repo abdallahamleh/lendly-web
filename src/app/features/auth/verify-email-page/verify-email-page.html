@@ -1,0 +1,32 @@
+<div class="auth-shell">
+  <mat-card class="auth-card" appearance="outlined">
+    <mat-card-content role="status">
+      @switch (status()) {
+        @case (VerificationStatus.Pending) {
+          <h1>Verifying your email…</h1>
+        }
+        @case (VerificationStatus.Success) {
+          <h1>Your email is verified</h1>
+          @if (auth.isAuthenticated()) {
+            <a [routerLink]="['/', AppRoutes.Home]">Continue to Lendly</a>
+          } @else {
+            <a [routerLink]="['/', AppRoutes.Login]">Log in</a>
+          }
+        }
+        @case (VerificationStatus.AlreadyVerified) {
+          <h1>Your email is already verified</h1>
+          <a [routerLink]="['/', AppRoutes.Home]">Continue to Lendly</a>
+        }
+        @case (VerificationStatus.Error) {
+          <h1>Email not verified</h1>
+          <p>{{ errorMessage() }}</p>
+          @if (auth.isAuthenticated()) {
+            <a [routerLink]="['/', AppRoutes.Settings]">Resend the email from Settings</a>
+          } @else {
+            <a [routerLink]="['/', AppRoutes.Login]">Back to log in</a>
+          }
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

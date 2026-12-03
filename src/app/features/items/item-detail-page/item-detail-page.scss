@@ -1,0 +1,135 @@
+.item-detail {
+  padding: var(--page-gutter);
+  max-width: var(--page-standard);
+  box-sizing: border-box;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  > h1 {
+    margin: 0;
+  }
+}
+
+.photo-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+
+  img {
+    height: 220px;
+    max-width: 85vw;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+}
+
+.price {
+  font-weight: 600;
+  font-size: 1.2em;
+}
+
+// Keeps the lender's line breaks and wraps long unbroken words/URLs.
+.description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.rating-summary {
+  font-weight: 500;
+}
+
+.rating-star {
+  color: var(--mat-sys-primary);
+}
+
+.rating-summary--empty {
+  color: var(--mat-sys-on-surface-variant);
+  font-weight: normal;
+}
+
+.owner-note {
+  color: var(--mat-sys-on-surface-variant);
+  margin: 8px 0 0;
+
+  a {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.error {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error-action {
+  margin: 0;
+}
+
+.booking-request-card {
+  // Fixed-ish width so the error text fits on one line instead of wrapping
+  // into the total line below.
+  mat-form-field {
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .out-note {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .live-total {
+    margin: 8px 0 4px;
+  }
+
+  .muted {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.9em;
+  }
+
+  .pickup-day {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0 0 16px;
+
+    .muted {
+      margin: 4px 0 0;
+    }
+  }
+
+  .pickup-point {
+    margin: 0 0 16px;
+
+    .muted {
+      margin: 4px 0 0;
+    }
+  }
+}
+
+.reviews-card {
+  .review-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .review {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    p {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .review-comment {
+    white-space: pre-line;
+  }
+}

@@ -1,0 +1,37 @@
+<div class="tabs">
+  @for (tab of tabs; track tab) {
+    <button
+      matButton
+      [class.active]="activeTab() === tab"
+      [attr.aria-pressed]="activeTab() === tab"
+      type="button"
+      (click)="selectTab(tab)"
+    >
+      {{ tabLabels[tab] }}
+    </button>
+  }
+</div>
+
+@if (state().loading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading bookings" />
+}
+
+@if (state().error) {
+  <p class="error" role="alert">{{ loadErrorMessage() }}</p>
+  <button matButton="outlined" type="button" (click)="reload.emit(null)">Retry</button>
+}
+
+@if (!state().loading && bookings().length === 0 && !state().error) {
+  <p class="empty-state">{{ emptyMessage() }}</p>
+}
+
+<div class="bookings-list">
+  @for (booking of bookings(); track booking.id) {
+    <app-booking-card
+      [attr.id]="'booking-' + booking.id"
+      [booking]="booking"
+      [role]="role()"
+      (actionCompleted)="reload.emit($event?.id ?? null)"
+    />
+  }
+</div>

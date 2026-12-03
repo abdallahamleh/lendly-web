@@ -1,0 +1,16 @@
+export enum AppRoutes {
+  Home = 'home',
+  Onboarding = 'onboarding',
+  Login = 'login',
+  Register = 'register',
+  ForgotPassword = 'forgot-password',
+  ResetPassword = 'reset-password',
+  VerifyEmail = 'verify-email',
+  Items = 'items',
+  MyListings = 'my-listings',
+  Settings = 'settings',
+  MyBookings = 'my-bookings',
+  Connect = 'connect',
+  Admin = 'admin',
+  Terms = 'terms',
+}

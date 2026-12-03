@@ -1,0 +1,24 @@
+.connect-page {
+  padding: var(--page-gutter);
+  max-width: var(--page-narrow);
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  > h1 {
+    margin: 0;
+  }
+
+  mat-card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  p {
+    margin: 0;
+  }
+}

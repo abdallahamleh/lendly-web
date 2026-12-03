@@ -1,0 +1,93 @@
+<div class="my-listings-page">
+  <div class="header">
+    <h1>My listings</h1>
+    <a matButton="filled" [routerLink]="['/', AppRoutes.Items, 'new']">Create listing</a>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading listings" />
+  }
+
+  @if (loadErrorMessage()) {
+    <p class="error" role="alert">{{ loadErrorMessage() }}</p>
+    <button matButton="outlined" type="button" (click)="load()">Retry</button>
+  }
+
+  @if (!loading() && items().length === 0 && !loadErrorMessage()) {
+    <p class="empty-state">You haven't listed anything yet.</p>
+  }
+
+  <div class="listings-grid">
+    @for (item of items(); track item.id) {
+      <mat-card appearance="outlined" class="listing-card">
+        <a [routerLink]="['/', AppRoutes.Items, item.id]" tabindex="-1" aria-hidden="true">
+          @if (item.photoUrl) {
+            <img [src]="item.photoUrl" alt="" class="item-photo" />
+          } @else {
+            <div class="item-photo item-photo-placeholder"></div>
+          }
+        </a>
+        <mat-card-content>
+          <h2 class="card-title">
+            <a [routerLink]="['/', AppRoutes.Items, item.id]" [attr.data-title-for]="item.id">{{
+              item.title
+            }}</a>
+          </h2>
+          @if (item.status === ItemStatus.Maintenance) {
+            <p class="status">Paused</p>
+          } @else if (item.status === ItemStatus.Retired) {
+            <p class="status">Retired</p>
+          }
+          <p class="price">{{ item.pricePerDayCzk }} Kč/day</p>
+          @if (item.availability === ItemAvailability.Out) {
+            <p class="out-badge">{{ outLabel(item.dueAt) }}</p>
+          }
+          <div class="actions">
+            @if (item.status !== ItemStatus.Retired) {
+              <a
+                matButton="outlined"
+                [routerLink]="['/', AppRoutes.Items, item.id, 'edit']"
+                [attr.aria-label]="'Edit ' + item.title"
+                >Edit</a
+              >
+              @if (item.availability !== ItemAvailability.Out) {
+                @if (item.status === ItemStatus.Maintenance) {
+                  <button
+                    matButton="outlined"
+                    type="button"
+                    [disabled]="busyId() === item.id"
+                    [attr.aria-label]="'Resume ' + item.title"
+                    [attr.data-toggle-for]="item.id"
+                    (click)="resume(item.id)"
+                  >
+                    Resume
+                  </button>
+                } @else {
+                  <button
+                    matButton="outlined"
+                    type="button"
+                    [disabled]="busyId() === item.id"
+                    [attr.aria-label]="'Pause ' + item.title"
+                    [attr.data-toggle-for]="item.id"
+                    (click)="pause(item.id)"
+                  >
+                    Pause
+                  </button>
+                }
+                <button
+                  matButton="outlined"
+                  type="button"
+                  [disabled]="busyId() === item.id"
+                  [attr.aria-label]="'Retire ' + item.title"
+                  (click)="retire(item.id)"
+                >
+                  Retire
+                </button>
+              }
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+</div>

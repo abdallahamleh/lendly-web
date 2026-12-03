@@ -1,0 +1,93 @@
+<div class="search-page">
+  <h1>Rent tools from people in Brno</h1>
+  <p class="intro">Borrow a drill, ladder or lawnmower for a few days instead of buying one.</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="filters">
+    <mat-form-field appearance="outline">
+      <mat-label>Search</mat-label>
+      <input matInput type="text" formControlName="q" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Category</mat-label>
+      <mat-select formControlName="category" multiple>
+        @for (category of categories; track category) {
+          <mat-option [value]="category">{{ categoryLabels[category] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Min price (Kč/day)</mat-label>
+      <input matInput type="number" formControlName="minPrice" />
+      @if (form.controls.minPrice.hasError('notInteger') && form.controls.minPrice.touched) {
+        <mat-error>Min price must be a whole number.</mat-error>
+      } @else if (form.controls.minPrice.hasError('min') && form.controls.minPrice.touched) {
+        <mat-error>Min price can't be negative.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Max price (Kč/day)</mat-label>
+      <input matInput type="number" formControlName="maxPrice" />
+      @if (form.controls.maxPrice.hasError('notInteger') && form.controls.maxPrice.touched) {
+        <mat-error>Max price must be a whole number.</mat-error>
+      } @else if (form.controls.maxPrice.hasError('min') && form.controls.maxPrice.touched) {
+        <mat-error>Max price can't be negative.</mat-error>
+      }
+    </mat-form-field>
+
+    <button matButton="filled" type="submit">Search</button>
+  </form>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading results" />
+  }
+
+  @if (loadErrorMessage()) {
+    <p class="error" role="alert">{{ loadErrorMessage() }}</p>
+    <button matButton="outlined" type="button" (click)="retry()">Retry</button>
+  }
+
+  @if (!loading() && results().length === 0 && !loadErrorMessage()) {
+    <p class="empty-state">No listings match your search.</p>
+  }
+
+  <div class="results-grid">
+    @for (item of results(); track item.id) {
+      <a class="item-card-link" [routerLink]="['/', AppRoutes.Items, item.id]">
+        <mat-card appearance="outlined" class="item-card">
+          @if (item.photoUrl) {
+            <img [src]="item.photoUrl" alt="" class="item-photo" />
+          } @else {
+            <div class="item-photo item-photo-placeholder"></div>
+          }
+          <mat-card-content>
+            <h2 class="card-title">{{ item.title }}</h2>
+            <p class="item-price">{{ item.pricePerDayCzk }} Kč/day</p>
+            <p class="item-location">{{ item.location }}</p>
+            @if (item.ratingCount > 0) {
+              <p class="item-rating">
+                <span
+                  role="img"
+                  [attr.aria-label]="ratingLabel(item.ratingAverage, item.ratingCount)"
+                >
+                  <span class="item-rating-star">★</span>
+                  {{ item.ratingAverage?.toFixed(1) }} ({{ item.ratingCount }})
+                </span>
+              </p>
+            }
+          </mat-card-content>
+        </mat-card>
+      </a>
+    }
+  </div>
+
+  @if (hasMore()) {
+    <div class="load-more">
+      <button matButton="outlined" type="button" [disabled]="loading()" (click)="loadMore()">
+        Load more
+      </button>
+    </div>
+  }
+</div>

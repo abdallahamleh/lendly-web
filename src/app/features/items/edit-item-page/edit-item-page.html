@@ -1,0 +1,47 @@
+<div class="edit-item-page">
+  @if (loadErrorMessage() && !item()) {
+    <h1>Listing not available</h1>
+    <p class="error" role="alert">{{ loadErrorMessage() }}</p>
+  } @else if (item()) {
+    @if (isOwner() && item()!.status === ItemStatus.Retired) {
+      <h1>Listing not available</h1>
+      <p class="error" role="alert">This listing is retired.</p>
+    } @else if (isOwner()) {
+      <h1>Edit listing</h1>
+      <mat-card appearance="outlined" class="edit-card">
+        <mat-card-content>
+          <app-listing-form
+            [initialValue]="initialValue()"
+            submitLabel="Save changes"
+            submittingLabel="Saving…"
+            [submitting]="submitting()"
+            (submitted)="submit($event)"
+          />
+
+          <h2>Photos</h2>
+          <app-item-photos
+            [itemId]="item()!.id"
+            [photos]="item()!.photos"
+            [itemTitle]="item()!.title"
+            (itemUpdated)="item.set($event)"
+          />
+
+          @if (item()!.availability !== ItemAvailability.Out) {
+            <button
+              matButton="outlined"
+              type="button"
+              class="retire-button"
+              [disabled]="retiring()"
+              (click)="retire()"
+            >
+              Retire listing
+            </button>
+          }
+        </mat-card-content>
+      </mat-card>
+    } @else {
+      <h1>Listing not available</h1>
+      <p class="error" role="alert">This listing does not belong to you.</p>
+    }
+  }
+</div>

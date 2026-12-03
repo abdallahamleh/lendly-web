@@ -1,0 +1,30 @@
+@if (!checking()) {
+  <div class="connect-page">
+    <h1>Set up payouts</h1>
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        @if (emailUnverified()) {
+          <p>Verify your email before setting up payouts.</p>
+          <a matButton="filled" [routerLink]="['/', AppRoutes.Settings]">Go to Settings</a>
+        } @else {
+          <p>
+            To list tools on Lendly you need a payout account so you can be paid. Setup takes a few
+            minutes on Stripe's secure page — Lendly never sees your bank details.
+          </p>
+          <button
+            matButton="filled"
+            type="button"
+            [disabled]="submitting()"
+            (click)="startOnboarding()"
+          >
+            {{ submitting() ? 'Redirecting…' : hasAccount() ? 'Continue setup' : 'Set up payouts' }}
+          </button>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+} @else {
+  <div class="connect-page">
+    <mat-progress-bar mode="indeterminate" aria-label="Loading payout status" />
+  </div>
+}

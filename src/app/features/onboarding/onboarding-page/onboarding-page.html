@@ -1,0 +1,53 @@
+<div class="auth-shell">
+  <mat-card class="auth-card" appearance="outlined">
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <h1>Tell us a bit about you</h1>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Full name</mat-label>
+          <input matInput type="text" formControlName="name" autocomplete="name" />
+          @if (form.controls.name.hasError('maxlength') && form.controls.name.touched) {
+            <mat-error>Full name must be at most 100 characters.</mat-error>
+          } @else if (form.controls.name.invalid && form.controls.name.touched) {
+            <mat-error>Full name is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-checkbox formControlName="isLender">I also want to lend out my tools</mat-checkbox>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Phone number</mat-label>
+          <input matInput type="tel" formControlName="phoneNumber" autocomplete="tel" />
+          @if (form.controls.phoneNumber.invalid && form.controls.phoneNumber.touched) {
+            <mat-error
+              >Enter a valid phone number starting with +, e.g. +420 123 456 789.</mat-error
+            >
+          }
+        </mat-form-field>
+
+        <mat-checkbox
+          formControlName="tosAccepted"
+          [aria-describedby]="tosInvalid() ? 'tos-error' : ''"
+        >
+          I agree to the
+          <a
+            [routerLink]="['/', AppRoutes.Terms]"
+            target="_blank"
+            (click)="$event.stopPropagation()"
+            >Terms &amp; Privacy<span class="cdk-visually-hidden"> (opens in a new tab)</span></a
+          >
+        </mat-checkbox>
+        @if (tosInvalid()) {
+          <p class="error" id="tos-error" role="alert">
+            You must agree to the Terms & Privacy to continue.
+          </p>
+        }
+
+        <button matButton="filled" type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Saving…' : 'Continue' }}
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

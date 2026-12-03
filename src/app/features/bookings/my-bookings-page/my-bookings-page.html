@@ -1,0 +1,25 @@
+<div class="my-bookings-page">
+  <h1>My bookings</h1>
+
+  <section>
+    <h2>Renting</h2>
+    <app-booking-list
+      [role]="BookingRole.Customer"
+      [state]="sections[BookingRole.Customer]()"
+      [focusId]="focusId()"
+      (reload)="reload(BookingRole.Customer, $event)"
+    />
+  </section>
+
+  @if (isLender()) {
+    <section>
+      <h2>Lending</h2>
+      <app-booking-list
+        [role]="BookingRole.Lender"
+        [state]="sections[BookingRole.Lender]()"
+        [focusId]="focusId()"
+        (reload)="reload(BookingRole.Lender, $event)"
+      />
+    </section>
+  }
+</div>

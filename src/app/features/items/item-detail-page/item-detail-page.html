@@ -1,0 +1,217 @@
+@if (loadErrorMessage()) {
+  <div class="item-detail">
+    <h1>Listing not available</h1>
+    <p class="error" role="alert">{{ loadErrorMessage() }}</p>
+    @if (canRetryLoad()) {
+      <p class="error-action">
+        <button matButton="outlined" type="button" (click)="loadItem()">Retry</button>
+      </p>
+    }
+    <p class="error-action"><a [routerLink]="['/', AppRoutes.Home]">Back to search</a></p>
+  </div>
+} @else if (item(); as item) {
+  <div class="item-detail">
+    @if (item.photos.length > 0) {
+      <div
+        class="photo-strip"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'Photos of ' + item.title"
+      >
+        @for (photo of item.photos; track photo.id; let i = $index) {
+          <img
+            [src]="photo.url"
+            [alt]="item.title + ', photo ' + (i + 1) + ' of ' + item.photos.length"
+          />
+        }
+      </div>
+    }
+
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <h1>{{ item.title }}</h1>
+        <p class="price">{{ item.pricePerDayCzk }} Kč/day</p>
+        <p class="description">{{ item.description }}</p>
+        @if (item.rating.count > 0) {
+          <p class="rating-summary">
+            <span
+              role="img"
+              [attr.aria-label]="ratingLabel(item.rating.average, item.rating.count)"
+            >
+              <span class="rating-star">★</span>
+              {{ item.rating.average?.toFixed(1) }} · {{ reviewCount(item.rating.count) }}
+            </span>
+          </p>
+        } @else {
+          <p class="rating-summary rating-summary--empty">No reviews yet</p>
+        }
+        <p><strong>Category:</strong> {{ categoryLabel(item.category) }}</p>
+        <p><strong>Location:</strong> {{ item.location }}</p>
+        <p>
+          <strong>Handover:</strong>
+          {{
+            item.handoverMethod === ItemHandoverMethod.BoxFitting
+              ? 'Packeta Z-BOX'
+              : 'In person only'
+          }}
+        </p>
+        @if (isOwner()) {
+          <p class="owner-note">
+            This is your listing.
+            @if (item.status !== ItemStatus.Retired) {
+              <a [routerLink]="['/', AppRoutes.Items, item.id, 'edit']">Edit</a>
+            }
+            @if (item.status === ItemStatus.Maintenance) {
+              Paused — customers can't find it.
+            }
+            @if (isOut()) {
+              {{ outLabel(item.dueAt) }}
+            }
+          </p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    @if (!isOwner()) {
+      <mat-card appearance="outlined" class="booking-request-card">
+        <mat-card-content>
+          <h2>Request to book</h2>
+
+          @if (isOut()) {
+            <p class="out-note">{{ outLabel(item.dueAt) }}</p>
+          } @else {
+            <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
+              <mat-form-field appearance="outline">
+                <mat-label>Days</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  step="1"
+                  [min]="minDays()"
+                  [max]="maxDays"
+                  formControlName="days"
+                  [errorStateMatcher]="daysErrorMatcher"
+                />
+                @if (bookingForm.controls.days.hasError('notInteger')) {
+                  <mat-error>Days must be a whole number.</mat-error>
+                } @else if (bookingForm.controls.days.hasError('min')) {
+                  <mat-error
+                    >Enter at least {{ minDays() }} {{ minDays() === 1 ? 'day' : 'days' }} for this
+                    item.</mat-error
+                  >
+                } @else if (bookingForm.controls.days.hasError('max')) {
+                  <mat-error>Rentals can be at most {{ maxDays }} days.</mat-error>
+                } @else if (bookingForm.controls.days.invalid) {
+                  <mat-error>Enter a number of days.</mat-error>
+                }
+              </mat-form-field>
+
+              <p class="live-total" aria-live="polite">
+                @if (bookingForm.controls.days.valid) {
+                  {{ quote().days }} × {{ item.pricePerDayCzk }} Kč =
+                  <strong>{{ quote().rentalFeeCzk }} Kč</strong>
+                }
+              </p>
+
+              <p class="muted no-payment-note">
+                No payment now — you'll pay after the lender accepts (they have 24 h).
+              </p>
+
+              @if (item.handoverMethod !== ItemHandoverMethod.BoxFitting) {
+                <div class="pickup-day">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Preferred pickup day</mat-label>
+                    <input
+                      matInput
+                      formControlName="preferredPickupDate"
+                      [matDatepicker]="pickupDayPicker"
+                      [min]="minPickupDate"
+                      [max]="maxPickupDate"
+                    />
+                    <mat-datepicker-toggle matIconSuffix [for]="pickupDayPicker" />
+                    <mat-datepicker #pickupDayPicker />
+                    <mat-hint>DD/MM/YYYY</mat-hint>
+                    @if (bookingForm.controls.preferredPickupDate.hasError('matDatepickerParse')) {
+                      <mat-error>Enter the date as DD/MM/YYYY.</mat-error>
+                    } @else if (
+                      bookingForm.controls.preferredPickupDate.hasError('matDatepickerMin') ||
+                      bookingForm.controls.preferredPickupDate.hasError('matDatepickerMax')
+                    ) {
+                      <mat-error
+                        >Choose a day {{ minPickupDaysAhead }} to {{ maxPickupDaysAhead }} days from
+                        today.</mat-error
+                      >
+                    }
+                  </mat-form-field>
+                  <mat-checkbox formControlName="agreeOverText"
+                    >I'll agree the pickup day with the lender over text</mat-checkbox
+                  >
+                  <p class="muted pickup-day-note">
+                    A preference only — you can change it with the lender. The handover must happen
+                    within 5 days of payment.
+                  </p>
+                </div>
+              }
+
+              @if (item.handoverMethod === ItemHandoverMethod.BoxFitting) {
+                <div class="pickup-point">
+                  <app-packeta-picker
+                    label="Choose your pickup Z-BOX"
+                    [(selectedPointId)]="packetaPickupPointId"
+                    (pointSelected)="onPickupPointSelected($event)"
+                  />
+                  @if (packetaPickupPointName()) {
+                    <p class="muted">Z-BOX: {{ packetaPickupPointName() }}</p>
+                  } @else {
+                    <p class="muted" id="pickup-point-hint">Choose a Z-BOX to continue.</p>
+                  }
+                </div>
+              }
+
+              <button
+                matButton="filled"
+                type="submit"
+                [disabled]="
+                  submitting() ||
+                  bookingForm.invalid ||
+                  (item.handoverMethod === ItemHandoverMethod.BoxFitting && !packetaPickupPointId())
+                "
+                [attr.aria-describedby]="
+                  item.handoverMethod === ItemHandoverMethod.BoxFitting && !packetaPickupPointId()
+                    ? 'pickup-point-hint'
+                    : null
+                "
+              >
+                Send request
+              </button>
+            </form>
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+
+    @if (item.reviews.length > 0) {
+      <mat-card appearance="outlined" class="reviews-card">
+        <mat-card-content>
+          <h2>Reviews</h2>
+          <ul class="review-list">
+            @for (review of item.reviews; track $index) {
+              <li class="review">
+                <p class="review-meta">
+                  <strong>{{ review.authorFirstName ?? 'A customer' }}</strong> ·
+                  {{ formatMonthYear(review.createdAt) }}
+                </p>
+                <app-star-rating [value]="review.rating" />
+                @if (review.comment) {
+                  <p class="review-comment">{{ review.comment }}</p>
+                }
+              </li>
+            }
+          </ul>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+} @else {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading listing" />
+}

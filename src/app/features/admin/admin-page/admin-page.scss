@@ -1,0 +1,60 @@
+.admin-page {
+  padding: var(--page-gutter);
+  max-width: var(--page-standard);
+  box-sizing: border-box;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  > h1 {
+    margin: 0;
+  }
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .active {
+    text-decoration: underline;
+  }
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-booking {
+  p {
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.reason {
+  font-weight: 500;
+}
+
+.message {
+  font-style: italic;
+}
+
+.problem {
+  color: var(--mat-sys-error);
+}
+
+.muted,
+.error {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

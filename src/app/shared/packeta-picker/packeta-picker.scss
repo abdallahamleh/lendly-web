@@ -1,0 +1,9 @@
+// Same width as the Days field on the request form (item-detail-page.scss).
+:host {
+  display: block;
+  max-width: 280px;
+}
+
+mat-form-field {
+  width: 100%;
+}

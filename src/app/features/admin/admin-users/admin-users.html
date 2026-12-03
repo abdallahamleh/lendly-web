@@ -1,0 +1,98 @@
+<div class="admin-users">
+  <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic">
+    <mat-label>Search by email or name</mat-label>
+    <input matInput type="search" [formControl]="query" />
+  </mat-form-field>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading users" />
+  }
+  @if (loadErrorMessage()) {
+    <p class="error" role="alert">{{ loadErrorMessage() }}</p>
+    <button matButton="outlined" type="button" (click)="retry()">Retry</button>
+  }
+  @if (!loading() && users().length === 0 && !loadErrorMessage()) {
+    <p class="empty-state">No users found.</p>
+  }
+
+  <div class="user-list">
+    @for (u of users(); track u.id) {
+      <mat-card appearance="outlined" class="admin-user">
+        <mat-card-content>
+          <h2 class="card-title">{{ u.email }}</h2>
+          <p>{{ u.name ?? '—' }}</p>
+          @if (u.isLender || u.isAdmin || u.blockedAt) {
+            <div class="badges">
+              @if (u.isLender) {
+                <span class="badge">Lender</span>
+              }
+              @if (u.isAdmin) {
+                <span class="badge">Admin</span>
+              }
+              @if (u.blockedAt) {
+                <span class="badge blocked">Blocked</span>
+              }
+            </div>
+          }
+          <p class="muted">Joined {{ formatDateTime(u.createdAt) }}</p>
+          <div class="actions">
+            @if (u.blockedAt) {
+              <button
+                matButton="outlined"
+                type="button"
+                [disabled]="busyId() === u.id"
+                [attr.aria-label]="'Unblock ' + u.email"
+                [attr.data-block-for]="u.id"
+                (click)="act(u, AdminUserAction.Unblock)"
+              >
+                Unblock
+              </button>
+            } @else {
+              <button
+                matButton="outlined"
+                type="button"
+                [disabled]="busyId() === u.id || isSelf(u)"
+                [attr.aria-label]="'Block ' + u.email"
+                [attr.data-block-for]="u.id"
+                (click)="act(u, AdminUserAction.Block)"
+              >
+                Block
+              </button>
+            }
+            @if (u.isAdmin) {
+              <button
+                matButton
+                type="button"
+                [disabled]="busyId() === u.id || isSelf(u)"
+                [attr.aria-label]="'Demote ' + u.email"
+                [attr.data-admin-for]="u.id"
+                (click)="act(u, AdminUserAction.Demote)"
+              >
+                Demote
+              </button>
+            } @else {
+              <button
+                matButton
+                type="button"
+                [disabled]="busyId() === u.id"
+                [attr.aria-label]="'Promote ' + u.email"
+                [attr.data-admin-for]="u.id"
+                (click)="act(u, AdminUserAction.Promote)"
+              >
+                Promote
+              </button>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+
+  @if (hasMore()) {
+    <div class="load-more">
+      <button matButton="outlined" type="button" [disabled]="loading()" (click)="loadMore()">
+        Load more
+      </button>
+    </div>
+  }
+</div>

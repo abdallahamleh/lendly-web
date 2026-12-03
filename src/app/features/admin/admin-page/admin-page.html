@@ -1,0 +1,117 @@
+<div class="admin-page">
+  <h1>Admin</h1>
+
+  <div class="tabs">
+    @for (tab of tabs; track tab) {
+      <button
+        matButton
+        [class.active]="activeTab() === tab"
+        [attr.aria-pressed]="activeTab() === tab"
+        type="button"
+        (click)="activeTab.set(tab)"
+      >
+        {{ tabLabels[tab] }}
+      </button>
+    }
+  </div>
+
+  @if (activeTab() === AdminTab.Users) {
+    <app-admin-users />
+  } @else {
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Loading flagged bookings" />
+    }
+    @if (loadErrorMessage()) {
+      <p class="error" role="alert">{{ loadErrorMessage() }}</p>
+      <button matButton="outlined" type="button" (click)="load()">Retry</button>
+    }
+    @if (!loading() && bookings().length === 0 && !loadErrorMessage()) {
+      <p class="empty-state">Nothing needs attention.</p>
+    }
+
+    <div class="admin-list">
+      @for (b of bookings(); track b.id) {
+        <mat-card appearance="outlined" class="admin-booking">
+          <mat-card-content>
+            <h2 class="card-title">{{ b.itemTitle }}</h2>
+            <p class="reason">
+              {{ reasonLabel(b.reason) }} · {{ statusLabel(b.status) }}
+              @if (b.flaggedAt) {
+                · since {{ formatDateTime(b.flaggedAt) }}
+              }
+            </p>
+            @if (b.message) {
+              <p class="message">“{{ b.message }}”</p>
+            }
+            <p>Lender: {{ b.lender.name ?? '—' }} · {{ b.lender.email }}</p>
+            <p>Customer: {{ b.customer.name ?? '—' }} · {{ b.customer.email }}</p>
+            @if (b.paymentError) {
+              <p class="problem">Payment error: {{ b.paymentError }}</p>
+            }
+            @if (b.packetError) {
+              <p class="problem">Packet error: {{ b.packetError }}</p>
+            }
+            @if (b.charged) {
+              <p class="muted">The card was charged.</p>
+            }
+            @if (isClosedUnreleased(b)) {
+              <p class="muted">
+                The card hold couldn't be released — check it in Stripe, then Clear to retry.
+              </p>
+            } @else if (isStale(b)) {
+              <!-- One hint for a stale flag; when not charged it also says what Clear does. -->
+              <p class="muted" [id]="'stale-hint-' + b.id">
+                @if (b.charged) {
+                  The next check (within a minute) flags it again while it stays like this, so Clear
+                  won't stick. To close it, use Complete or Cancel.
+                } @else {
+                  Not charged yet: Clear retries the charge, but the next check (within a minute)
+                  flags it again while it stays like this. To close it, use Cancel, which releases
+                  the hold.
+                }
+              </p>
+            } @else if (!b.charged && b.status !== BookingStatus.Completed) {
+              <p class="muted">
+                Not charged yet: Cancel releases the hold, Clear retries the charge.
+              </p>
+            }
+            <div class="actions">
+              @if (b.status !== BookingStatus.Completed && !isClosedUnreleased(b)) {
+                @if (b.charged) {
+                  <button
+                    matButton="filled"
+                    type="button"
+                    [disabled]="busyId() === b.id"
+                    [attr.aria-label]="'Complete booking for ' + b.itemTitle"
+                    (click)="resolve(b, AdminAction.Complete)"
+                  >
+                    Complete
+                  </button>
+                }
+                <button
+                  matButton="outlined"
+                  type="button"
+                  [disabled]="busyId() === b.id"
+                  [attr.aria-label]="'Cancel booking for ' + b.itemTitle"
+                  (click)="resolve(b, AdminAction.Cancel)"
+                >
+                  Cancel
+                </button>
+              }
+              <button
+                matButton
+                type="button"
+                [disabled]="busyId() === b.id"
+                [attr.aria-label]="'Clear flag on ' + b.itemTitle"
+                [attr.aria-describedby]="isStale(b) ? 'stale-hint-' + b.id : null"
+                (click)="resolve(b, AdminAction.Clear)"
+              >
+                Clear
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+</div>

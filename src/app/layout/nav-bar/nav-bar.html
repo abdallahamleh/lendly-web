@@ -1,0 +1,141 @@
+<nav>
+  <div class="brand">
+    <a class="wordmark" [routerLink]="['/', AppRoutes.Home]" aria-label="Lendly home">
+      <!-- Same artwork as public/brand/lendly-logo.svg, inlined so the text uses the page's Roboto. -->
+      <svg viewBox="0 0 184 64" aria-hidden="true">
+        <text x="4" y="46" font-size="48" font-weight="500">Lendly</text>
+        <path
+          d="M116 10q21-11 43.5-1.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        />
+        <g transform="translate(159.5 8.5) rotate(18) translate(-5 -5.5)">
+          <path d="M0 5.5 5 0h13v11H5Z" />
+          <circle cx="5" cy="5.5" r="1.6" fill="#fff" />
+        </g>
+      </svg>
+    </a>
+
+    @if (isAuthenticated() && firstName()) {
+      <span class="welcome">Welcome, {{ firstName() }}</span>
+    }
+  </div>
+
+  @if (isAuthenticated()) {
+    <div class="nav-links">
+      <a
+        matButton
+        [routerLink]="['/', AppRoutes.Home]"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >Home</a
+      >
+
+      @if (isLender() && isOnboarded()) {
+        <a
+          matButton
+          [routerLink]="['/', AppRoutes.MyListings]"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >My listings</a
+        >
+      }
+
+      @if (isOnboarded()) {
+        <a
+          matButton
+          [routerLink]="['/', AppRoutes.MyBookings]"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >My bookings</a
+        >
+        <a
+          matButton
+          [routerLink]="['/', AppRoutes.Settings]"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >Settings</a
+        >
+      }
+
+      @if (isAdmin()) {
+        <a
+          matButton
+          [routerLink]="['/', AppRoutes.Admin]"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >Admin</a
+        >
+      }
+
+      <button matButton="outlined" type="button" (click)="logout()">Log out</button>
+    </div>
+
+    <button
+      class="mobile-menu-trigger"
+      matButton="outlined"
+      type="button"
+      [matMenuTriggerFor]="mobileMenu"
+    >
+      Menu
+    </button>
+
+    <mat-menu #mobileMenu="matMenu" class="mobile-nav-menu">
+      @if (firstName()) {
+        <!-- Repeats the nav-bar greeting; not a menu item, so hidden from screen readers. -->
+        <div class="menu-welcome" aria-hidden="true">Welcome, {{ firstName() }}</div>
+      }
+
+      <a
+        mat-menu-item
+        [routerLink]="['/', AppRoutes.Home]"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >Home</a
+      >
+
+      @if (isLender() && isOnboarded()) {
+        <a
+          mat-menu-item
+          [routerLink]="['/', AppRoutes.MyListings]"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >My listings</a
+        >
+      }
+
+      @if (isOnboarded()) {
+        <a
+          mat-menu-item
+          [routerLink]="['/', AppRoutes.MyBookings]"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >My bookings</a
+        >
+        <a
+          mat-menu-item
+          [routerLink]="['/', AppRoutes.Settings]"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >Settings</a
+        >
+      }
+
+      @if (isAdmin()) {
+        <a
+          mat-menu-item
+          [routerLink]="['/', AppRoutes.Admin]"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >Admin</a
+        >
+      }
+
+      <button mat-menu-item type="button" (click)="logout()">Log out</button>
+    </mat-menu>
+  } @else {
+    <a class="login-button" matButton="outlined" [routerLink]="['/', AppRoutes.Login]">Log in</a>
+  }
+</nav>

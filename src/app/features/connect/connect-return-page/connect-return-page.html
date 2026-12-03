@@ -1,0 +1,35 @@
+<div class="auth-shell">
+  <mat-card class="auth-card" appearance="outlined">
+    <mat-card-content role="status">
+      @switch (state()) {
+        @case (ConnectReturnState.Checking) {
+          <h1>Checking your payout status…</h1>
+        }
+        @case (ConnectReturnState.Incomplete) {
+          <h1>Setup isn't finished yet</h1>
+          <p>You'll need to finish setting up payouts on Stripe before you can list tools.</p>
+          <button
+            matButton="filled"
+            type="button"
+            [disabled]="submitting()"
+            (click)="continueSetup()"
+          >
+            {{ submitting() ? 'Redirecting…' : 'Continue setup' }}
+          </button>
+        }
+        @case (ConnectReturnState.Failed) {
+          <h1>Something went wrong</h1>
+          <p>Could not check your payout status. You can continue setup on Stripe.</p>
+          <button
+            matButton="filled"
+            type="button"
+            [disabled]="submitting()"
+            (click)="continueSetup()"
+          >
+            {{ submitting() ? 'Redirecting…' : 'Continue setup' }}
+          </button>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,38 @@
+@if (editable()) {
+  <!-- The group is not a Tab stop itself: its radio buttons use a roving tabindex. -->
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+  <div
+    class="star-rating star-rating--input"
+    role="radiogroup"
+    aria-required="true"
+    [attr.aria-label]="label()"
+    (keydown)="onKeydown($event)"
+  >
+    @for (star of stars; track star) {
+      <button
+        #starButton
+        type="button"
+        role="radio"
+        class="star-rating__star"
+        [class.star-rating__star--filled]="star <= filled()"
+        [attr.aria-checked]="star === value()"
+        [attr.aria-label]="starLabel(star)"
+        [tabIndex]="tabIndex(star)"
+        (click)="select(star)"
+      >
+        ★
+      </button>
+    }
+  </div>
+} @else {
+  <span class="star-rating" role="img" [attr.aria-label]="ariaLabel()">
+    @for (star of stars; track star) {
+      <span
+        class="star-rating__star"
+        [class.star-rating__star--filled]="star <= filled()"
+        aria-hidden="true"
+        >★</span
+      >
+    }
+  </span>
+}

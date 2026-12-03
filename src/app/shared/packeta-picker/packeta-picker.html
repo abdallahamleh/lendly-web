@@ -1,0 +1,8 @@
+<mat-form-field appearance="outline">
+  <mat-label>{{ label() }}</mat-label>
+  <mat-select [value]="selectedPointId()" (selectionChange)="onSelectionChange($event.value)">
+    @for (zbox of zboxes; track zbox.id) {
+      <mat-option [value]="zbox.id">{{ zbox.name }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>

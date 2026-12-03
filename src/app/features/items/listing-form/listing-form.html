@@ -1,0 +1,107 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-form-field appearance="outline">
+    <mat-label>Title</mat-label>
+    <input matInput type="text" formControlName="title" />
+    @if (form.controls.title.hasError('required') && form.controls.title.touched) {
+      <mat-error>Title is required.</mat-error>
+    } @else if (form.controls.title.hasError('maxlength') && form.controls.title.touched) {
+      <mat-error>Title must be at most 200 characters.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Description</mat-label>
+    <textarea matInput formControlName="description"></textarea>
+    @if (form.controls.description.hasError('required') && form.controls.description.touched) {
+      <mat-error>Description is required.</mat-error>
+    } @else if (
+      form.controls.description.hasError('maxlength') && form.controls.description.touched
+    ) {
+      <mat-error>Description must be at most 5000 characters.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Category</mat-label>
+    <mat-select formControlName="category">
+      @for (category of categories; track category) {
+        <mat-option [value]="category">{{ categoryLabels[category] }}</mat-option>
+      }
+    </mat-select>
+    @if (form.controls.category.invalid && form.controls.category.touched) {
+      <mat-error>Category is required.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Price (Kč/day)</mat-label>
+    <input matInput type="number" step="1" formControlName="pricePerDayCzk" />
+    @if (
+      form.controls.pricePerDayCzk.hasError('notInteger') && form.controls.pricePerDayCzk.touched
+    ) {
+      <mat-error>Price must be a whole number.</mat-error>
+    } @else if (
+      form.controls.pricePerDayCzk.hasError('max') && form.controls.pricePerDayCzk.touched
+    ) {
+      <mat-error>Price must be at most 100,000 Kč/day.</mat-error>
+    } @else if (form.controls.pricePerDayCzk.invalid && form.controls.pricePerDayCzk.touched) {
+      <mat-error>Enter a price of at least 8 Kč/day.</mat-error>
+    }
+  </mat-form-field>
+
+  <p class="field-label" id="handover-method-label">
+    Handover method <span aria-hidden="true">*</span>
+  </p>
+  <mat-radio-group
+    formControlName="handoverMethod"
+    class="handover-group"
+    aria-labelledby="handover-method-label"
+    aria-required="true"
+    [attr.aria-invalid]="handoverInvalid()"
+    [attr.aria-describedby]="handoverInvalid() ? 'handover-method-error' : null"
+  >
+    <mat-radio-button [value]="ItemHandoverMethod.OversizedHazmat">
+      In person — you meet the customer to hand it over (required for oversized, fuel-powered or
+      bladed tools)
+    </mat-radio-button>
+    <mat-radio-button [value]="ItemHandoverMethod.BoxFitting">
+      Fits a Packeta Z-BOX (under 60×43×35 cm, 15 kg, not fuel-powered or bladed)
+    </mat-radio-button>
+  </mat-radio-group>
+  @if (handoverInvalid()) {
+    <p class="error" id="handover-method-error" role="alert">Please choose a handover method.</p>
+  }
+  @if (showPickupPointHint()) {
+    <p class="hint">
+      Z-BOX items need a return Z-BOX —
+      <a [routerLink]="['/', AppRoutes.Settings]">set one in Settings</a>.
+    </p>
+  }
+
+  <mat-form-field appearance="outline">
+    <mat-label>Location (area in Brno)</mat-label>
+    <input matInput type="text" formControlName="location" />
+    @if (form.controls.location.hasError('required') && form.controls.location.touched) {
+      <mat-error>Location is required.</mat-error>
+    } @else if (form.controls.location.hasError('maxlength') && form.controls.location.touched) {
+      <mat-error>Location must be at most 200 characters.</mat-error>
+    }
+  </mat-form-field>
+
+  @if (isInPerson()) {
+    <mat-form-field appearance="outline">
+      <mat-label>Pickup address</mat-label>
+      <input matInput type="text" formControlName="pickupAddress" />
+      <mat-hint>Shared with the customer after payment.</mat-hint>
+      @if (
+        form.controls.pickupAddress.hasError('maxlength') && form.controls.pickupAddress.touched
+      ) {
+        <mat-error>Pickup address must be at most 200 characters.</mat-error>
+      }
+    </mat-form-field>
+  }
+
+  <button matButton="filled" type="submit" [disabled]="submitting()">
+    {{ submitting() ? submittingLabel() : submitLabel() }}
+  </button>
+</form>

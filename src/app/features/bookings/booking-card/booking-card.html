@@ -1,0 +1,93 @@
+<mat-card appearance="outlined" class="booking-card">
+  <mat-card-content>
+    <h3>{{ booking().item.title }}</h3>
+    <p class="counterparty">
+      {{ role() === BookingRole.Lender ? 'Customer' : 'Lender' }}:
+      {{ booking().counterparty.name ?? 'Unknown' }}
+    </p>
+
+    @if (showContact()) {
+      @let phoneNumber = booking().counterparty.phoneNumber;
+      @let email = booking().counterparty.email;
+      <p class="contact">
+        Contact:
+        @if (phoneNumber) {
+          <a [href]="'tel:' + phoneNumber">{{ phoneNumber }}</a>
+        }
+        @if (phoneNumber && email) {
+          ·
+        }
+        @if (email) {
+          <a [href]="'mailto:' + email">{{ email }}</a>
+        }
+      </p>
+    }
+
+    @if (pickupAddress(); as address) {
+      <p class="pickup-address">Pickup: {{ address }}</p>
+    }
+    @if (pickupDayLine(); as line) {
+      <p class="pickup-day">{{ line }}</p>
+    }
+
+    @if (showAttention()) {
+      <p class="attention">{{ needsAttentionMessage }}</p>
+    }
+
+    @if (view().due; as due) {
+      <p class="status due" [class.overdue]="booking().overdue">
+        {{ due }}{{ booking().overdue ? ' — overdue' : '' }}
+      </p>
+    }
+    @for (line of view().lines; track $index) {
+      <p class="status">{{ line }}</p>
+    }
+
+    @if (booking().review; as review) {
+      <div class="review">
+        <p class="review-heading">
+          {{ role() === BookingRole.Customer ? 'Your review' : "Customer's review" }}
+        </p>
+        <app-star-rating [value]="review.rating" />
+        @if (review.comment) {
+          <p class="review-comment">{{ review.comment }}</p>
+        }
+      </div>
+    }
+
+    @if (reporting()) {
+      <div class="report-box">
+        <label [attr.for]="'report-' + booking().id">What went wrong? (optional)</label>
+        <textarea
+          [id]="'report-' + booking().id"
+          rows="3"
+          [attr.maxlength]="maxReportLength"
+          [value]="reportMessage()"
+          (input)="onReportInput($event)"
+        ></textarea>
+        <div class="report-actions">
+          <button matButton="filled" type="button" [disabled]="submitting()" (click)="sendReport()">
+            Send report
+          </button>
+          <button matButton type="button" [disabled]="submitting()" (click)="backFromReport()">
+            Back
+          </button>
+        </div>
+      </div>
+    } @else if (view().actions.length > 0) {
+      <div class="actions">
+        @for (action of view().actions; track action) {
+          <button
+            [matButton]="ACTIONS[action].appearance"
+            type="button"
+            [disabled]="isDisabled(action)"
+            [attr.data-action]="action"
+            (click)="act(action)"
+          >
+            {{ buttonLabel(action) }}
+          </button>
+        }
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

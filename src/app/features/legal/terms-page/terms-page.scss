@@ -1,0 +1,14 @@
+.terms-page {
+  padding: var(--page-gutter);
+  max-width: var(--page-standard);
+  box-sizing: border-box;
+  margin: 0 auto;
+
+  li {
+    margin-bottom: 8px;
+  }
+}
+
+.lead {
+  color: var(--mat-sys-on-surface-variant);
+}

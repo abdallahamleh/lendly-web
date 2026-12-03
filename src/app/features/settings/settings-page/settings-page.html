@@ -1,0 +1,201 @@
+<div class="settings-page">
+  <h1>Settings</h1>
+
+  <mat-card appearance="outlined" class="settings-card">
+    <mat-card-content>
+      <h2>Personal details</h2>
+      <form #profileFormEl [formGroup]="profileForm" (ngSubmit)="submitProfile()">
+        <mat-form-field appearance="outline">
+          <mat-label>Full name</mat-label>
+          <input matInput type="text" formControlName="name" autocomplete="name" />
+          @if (
+            profileForm.controls.name.hasError('maxlength') && profileForm.controls.name.touched
+          ) {
+            <mat-error>Full name must be at most 100 characters.</mat-error>
+          } @else if (profileForm.controls.name.invalid && profileForm.controls.name.touched) {
+            <mat-error>Full name is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Phone number</mat-label>
+          <input matInput type="tel" formControlName="phoneNumber" autocomplete="tel" />
+          @if (
+            profileForm.controls.phoneNumber.invalid && profileForm.controls.phoneNumber.touched
+          ) {
+            <mat-error
+              >Enter a valid phone number starting with +, e.g. +420 123 456 789.</mat-error
+            >
+          }
+        </mat-form-field>
+
+        <button matButton="filled" type="submit" [disabled]="profileSubmitting()">
+          {{ profileSubmitting() ? 'Saving…' : 'Save details' }}
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  @if (currentUser()?.authProvider === AuthProvider.Local) {
+    <mat-card appearance="outlined" class="settings-card">
+      <mat-card-content>
+        <h2>Password</h2>
+        <form #passwordFormEl [formGroup]="passwordForm" (ngSubmit)="submitPassword()">
+          <mat-form-field appearance="outline">
+            <mat-label>Current password</mat-label>
+            <input
+              matInput
+              type="password"
+              formControlName="currentPassword"
+              autocomplete="current-password"
+            />
+            @if (
+              passwordForm.controls.currentPassword.invalid &&
+              passwordForm.controls.currentPassword.touched
+            ) {
+              <mat-error>Current password is required.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>New password</mat-label>
+            <input
+              matInput
+              type="password"
+              formControlName="newPassword"
+              autocomplete="new-password"
+            />
+            @if (
+              passwordForm.controls.newPassword.hasError('required') &&
+              passwordForm.controls.newPassword.touched
+            ) {
+              <mat-error>New password is required.</mat-error>
+            } @else if (
+              passwordForm.controls.newPassword.hasError('minlength') &&
+              passwordForm.controls.newPassword.touched
+            ) {
+              <mat-error>Password must be at least 8 characters.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Confirm new password</mat-label>
+            <input
+              matInput
+              type="password"
+              formControlName="confirmPassword"
+              autocomplete="new-password"
+            />
+            @if (
+              passwordForm.controls.confirmPassword.hasError('required') &&
+              passwordForm.controls.confirmPassword.touched
+            ) {
+              <mat-error>Please confirm your new password.</mat-error>
+            }
+          </mat-form-field>
+
+          @if (passwordErrorMessage()) {
+            <p class="error" role="alert">{{ passwordErrorMessage() }}</p>
+          }
+          <button matButton="filled" type="submit" [disabled]="passwordSubmitting()">
+            {{ passwordSubmitting() ? 'Changing…' : 'Change password' }}
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (!currentUser()?.isLender) {
+    <mat-card appearance="outlined" class="settings-card">
+      <mat-card-content>
+        <h2>Become a lender</h2>
+        <p>List your own tools and equipment for other members to rent.</p>
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="becomeLenderSubmitting()"
+          (click)="becomeLender()"
+        >
+          {{ becomeLenderSubmitting() ? 'Saving…' : 'Become a lender' }}
+        </button>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (currentUser()?.isLender) {
+    <mat-card appearance="outlined" class="settings-card">
+      <mat-card-content>
+        <h2>Payouts</h2>
+        @if (payoutStatusLoading()) {
+          <mat-progress-bar mode="indeterminate" aria-label="Loading payout status" />
+        } @else if (payoutStatusError()) {
+          <p>Could not load your payout status.</p>
+          <button matButton="outlined" type="button" (click)="loadPayoutStatus()">Retry</button>
+        } @else if (payoutStatus()?.payoutsEnabled) {
+          <p>Payouts are set up.</p>
+        } @else if (emailUnverified()) {
+          <p>Verify your email before setting up payouts — see the Account section below.</p>
+        } @else {
+          <p>Payouts are not set up yet.</p>
+          <button
+            matButton="filled"
+            type="button"
+            [disabled]="payoutSubmitting()"
+            (click)="startPayoutOnboarding()"
+          >
+            {{
+              payoutSubmitting()
+                ? 'Redirecting…'
+                : payoutStatus()?.hasAccount
+                  ? 'Continue setup'
+                  : 'Set up payouts'
+            }}
+          </button>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (currentUser()?.isLender) {
+    <mat-card appearance="outlined" class="settings-card">
+      <mat-card-content>
+        <h2>Return Z-BOX</h2>
+        @if (packetaDefaultPickupPointId()) {
+          <p>
+            Return Z-BOX: {{ packetaDefaultPickupPointName() ?? packetaDefaultPickupPointId() }}
+          </p>
+        } @else {
+          <p>No return Z-BOX set yet.</p>
+        }
+        <app-packeta-picker
+          [label]="packetaDefaultPickupPointId() ? 'Change Z-BOX' : 'Set Z-BOX'"
+          [(selectedPointId)]="returnZboxId"
+          (pointSelected)="setDefaultPickupPoint($event)"
+        />
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <mat-card appearance="outlined" class="settings-card">
+    <mat-card-content>
+      <h2>Account</h2>
+      <p><strong>Email:</strong> {{ currentUser()?.email }}</p>
+      <p>
+        <strong>Verification:</strong>
+        {{ currentUser()?.emailVerified ? 'Verified' : 'Not verified yet' }}
+      </p>
+
+      @if (!currentUser()?.emailVerified) {
+        <button
+          matButton="outlined"
+          type="button"
+          class="resend-button"
+          [disabled]="resendSubmitting()"
+          (click)="resendVerification()"
+        >
+          {{ resendSubmitting() ? 'Sending…' : 'Resend verification email' }}
+        </button>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

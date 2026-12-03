@@ -1,0 +1,31 @@
+<h2 mat-dialog-title>Rate this rental</h2>
+<mat-dialog-content>
+  <p class="review-dialog__item">{{ data.itemTitle }}</p>
+  <app-star-rating [(value)]="rating" [editable]="true" label="Your rating" />
+  @if (rating() === null) {
+    <p class="review-dialog__hint" id="review-rating-hint">Choose a rating to submit.</p>
+  }
+  <mat-form-field appearance="outline" class="review-dialog__comment">
+    <mat-label>Comment (optional)</mat-label>
+    <textarea
+      matInput
+      rows="4"
+      [attr.maxlength]="maxCommentLength"
+      [value]="comment()"
+      (input)="onCommentInput($event)"
+    ></textarea>
+    <mat-hint align="end">{{ comment().length }} / {{ maxCommentLength }}</mat-hint>
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton type="button" [disabled]="submitting()" (click)="cancel()">Cancel</button>
+  <button
+    matButton="filled"
+    type="button"
+    [disabled]="rating() === null || submitting()"
+    [attr.aria-describedby]="rating() === null ? 'review-rating-hint' : null"
+    (click)="submit()"
+  >
+    {{ submitting() ? 'Sending…' : 'Submit' }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,23 @@
+.my-bookings-page {
+  padding: var(--page-gutter);
+  max-width: var(--page-standard);
+  box-sizing: border-box;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+
+  > h1 {
+    margin: 0;
+  }
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  > h2 {
+    margin: 0;
+  }
+}

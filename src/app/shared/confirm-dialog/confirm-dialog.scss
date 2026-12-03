@@ -1,0 +1,9 @@
+.confirm-dialog__message {
+  margin: 0;
+}
+
+// Warn-colored confirm button for destructive actions.
+.confirm-dialog__confirm--destructive {
+  --mat-button-filled-container-color: var(--mat-sys-error);
+  --mat-button-filled-label-text-color: var(--mat-sys-on-error);
+}

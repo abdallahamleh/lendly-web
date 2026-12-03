@@ -1,0 +1,8 @@
+<div class="create-item-page">
+  <h1>Create a listing</h1>
+  <mat-card class="create-card" appearance="outlined">
+    <mat-card-content>
+      <app-listing-form (submitted)="submit($event)" [submitting]="submitting()" />
+    </mat-card-content>
+  </mat-card>
+</div>
