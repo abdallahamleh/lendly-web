@@ -6,7 +6,7 @@ Lendly is a peer-to-peer tool rental web application for Brno. Customers request
 
 This repository contains the web application (the client), an Angular single-page application. It needs the API from the [`lendly-api`](https://github.com/abdallahamleh/lendly-api) repository. How to use the system is described in the [user guide](USER-GUIDE.md).
 
-**Live demo:** https://app-lendly-8e6q.azurewebsites.net (Stripe sandbox, no real money; available until about the end of January 2027).
+**Live demo:** https://app-lendly-8e6q.azurewebsites.net (Stripe sandbox, no real money; available until about the end of March 2027).
 
 ## Contents
 
